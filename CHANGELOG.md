@@ -6,7 +6,8 @@
 
 | 版本 | versionCode | 状态 | 核心定位 |
 |---|---|---|---|
-| [v1.2.0](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.0) | 8 | ✅ 当前推荐（Latest） | GSI 官方 `vdc` 方案 + 在线热补丁 |
+| [v1.2.1](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.1) | 9 | ✅ 当前推荐（Latest） | 补丁拉取多镜像并行竞速修复 |
+| [v1.2.0](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.0) | 8 | 历史稳定版 | GSI 官方 `vdc` 方案 + 在线热补丁 |
 | [v1.1.4](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.1.4) | 6 | ⚠️ 已废弃方案 | 激进 GPT 包装 GSI（1.2.0 撤销） |
 | [v1.1.3](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.1.3) | 5 | 历史版本 | 修体检越界与弹窗强写 |
 | [v1.1.2](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.1.2) | 4 | 历史版本 | 修 1.1.1 内核截断 bug |
@@ -16,18 +17,26 @@
 
 ---
 
-## v1.2.0（versionCode 8）— 当前最新
+## v1.2.1（versionCode 9）— 当前最新
+
+**修复的问题**
+- 修复 v1.2.0 在线拉取补丁随机报“需要令牌/连接错误”：`raw.githubusercontent.com` 手机直连被重置或代理返回 401/403/407 所致；改为官方 raw、gh-proxy、多个 jsDelivr 节点**多镜像并行竞速**，无需令牌。
+- 删除仓库 `manifest.json` 里写死的 `baseUrl`（同时 App 端下载补丁包也做多源竞速），修复填加速清单地址但补丁仍从 raw 下载的问题。
+- 补丁下载先验 DEX 魔数与 SHA-256 再判胜出，拒绝被污染或篡改的镜像响应。
+- 401/403/407/429 明确提示“公开仓库无需令牌”；拉取失败弹窗新增「换源重试」与「本地导入补丁」直达按钮。
+- 修复补丁列表点第 1 项误触发批量安装的问题。单测 17 项全过，签名不变可直接覆盖 v1.2.0。
+
+## v1.2.0（versionCode 8）
 
 **新增 / 修复的问题**
 - GSI 独立导入改为官方 UEFI 底座 + 第三盘 `vdc` 挂载裸 `system.img`，原样保留底座 `vda.qcow2`，不重排 GPT、不强格 `vdb`（支持安卓 10–17 GSI，遵循底座版本 ≤ GSI 版本规则）。
 - 撤销 v1.1.4 在导入/开机时的自动 GPT 包装逻辑；`vdb` 仅对全零空白盘格式化 ext4。
-- 新增 `PatchManager` 在线热补丁引擎与首页「补丁管理」：4 个钩子（`cmdline` / `qemuInput` / `qemuArgs` / `fstab`）免重装即时打补丁，支持本地 `.b64` 导入、SHA-256 校验与安卓 14/15 只读要求。
-- 修复 UEFI 模式误弹“缺通用 boot/init_boot”警告的问题；继承 v1.1.3 的内核不切坏、越界修复。15 项单测通过。
+- 新增 `PatchManager` 在线热补丁引擎与首页「补丁管理」：4 个钩子免重装打补丁，支持本地 `.b64` 导入与 SHA-256 校验。
+- 修复 UEFI 模式误弹“缺通用 boot/init_boot”警告的问题。
 
-**当前仍存在的已知限制**
-- 老 GSI（安卓 10–14）配新底座会受“底座版本 ≤ GSI 版本”规则限制，暂未内置老底座下载源清单。
-- 物理手机原厂 Linux 3.x 内核 ROM 与 QEMU `virt` 硬件硬不兼容的边界不变。
-- 首次 TCG 软模拟开机较慢（分钟级）。
+**v1.2.0 后续暴露的问题**
+- 国内手机直连 `raw.githubusercontent.com` 拉取补丁不稳定，随机报连接错误或 HTTP 403/407 被误解为要令牌 → **已在 v1.2.1 修复（多镜像竞速）**。
+- 补丁列表点第 1 项误触发批量安装 → **已在 v1.2.1 修复**。
 
 ## v1.1.4（versionCode 6）— ⚠️ 不建议继续使用
 
@@ -39,7 +48,7 @@
 
 ## v1.1.3（versionCode 5）
 
-**修复的问题**：修复 `ImageDoctor` 对 `"init.rc"` 字符串 `substring(5, 4)` 越界崩溃；去掉匹配启动参数弹窗强写 `rawInitrd = true`。
+**修复的问题**：修复 `ImageDoctor` 对 `"init.rc"` 字符串越界崩溃；去掉匹配启动参数弹窗强写 `rawInitrd = true`。
 **老版本存在的问题**：
 1. 裸 GSI 直写 `vda.raw` 无 GPT `system` 分区、`vdb` 全零未格式化导致 GSI 无法挂载 → **在 v1.2.0 通过 `vdc` 方案解决**。
 2. “缺 boot”体检误导只补 boot、无热补丁 → **均已在 v1.2.0 解决**。
