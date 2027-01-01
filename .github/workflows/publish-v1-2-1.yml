@@ -1,0 +1,50 @@
+name: Publish APK Release v1.2.1
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-v1-2-1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download and verify APK and source zip
+        run: |
+          set -euo pipefail
+          curl -fL --connect-timeout 20 --max-time 300 --speed-limit 20480 --speed-time 30 \
+            --retry 4 --retry-all-errors --retry-delay 5 \
+            -o DroidVirt-v1.2.1-release.apk "https://aka.doubaocdn.com/s/eepKJDhs2M"
+          curl -fL --connect-timeout 20 --max-time 120 \
+            --retry 3 --retry-all-errors \
+            -o DroidVirt-v1.2.1-source-changes.zip "https://aka.doubaocdn.com/s/zAA7S9gUsJ"
+          echo "1fcf321e408d4efcec29bd8f4499897fb51fa16708f567f88c4a941b294b0ca8  DroidVirt-v1.2.1-release.apk" | sha256sum -c -
+          ls -lh DroidVirt-v1.2.1-release.apk DroidVirt-v1.2.1-source-changes.zip
+
+      - name: Publish v1.2.1 as Latest and keep older notes synced
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="v1.2.1"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "DroidVirt v1.2.1" --notes-file changelog/v1.2.1.md --latest
+            gh release upload "$TAG" DroidVirt-v1.2.1-release.apk DroidVirt-v1.2.1-source-changes.zip --clobber
+          else
+            gh release create "$TAG" DroidVirt-v1.2.1-release.apk DroidVirt-v1.2.1-source-changes.zip \
+              --title "DroidVirt v1.2.1" --notes-file changelog/v1.2.1.md --latest
+          fi
+          for V in 1.0.0 1.1.0 1.1.1 1.1.2 1.1.3 1.1.4 1.2.0; do
+            if gh release view "v${V}" >/dev/null 2>&1; then
+              gh release edit "v${V}" --notes-file "changelog/v${V}.md" --latest=false || true
+            fi
+          done
+          gh release edit v1.2.1 --latest
