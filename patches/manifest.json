@@ -1,5 +1,4 @@
 {
-  "baseUrl": "https://raw.githubusercontent.com/2926932909-hue/DroidVirt/main/patches/",
   "patches": [
     {
       "id": "boot_diag_export",
