@@ -1,0 +1,14 @@
+{
+  "baseUrl": "https://raw.githubusercontent.com/2926932909-hue/DroidVirt/main/patches/",
+  "patches": [
+    {
+      "id": "boot_diag_export",
+      "name": "自检补丁：导出每次开机的完整 QEMU 启动参数",
+      "version": 1,
+      "type": "dex",
+      "file": "patch_boot_diag.dex.b64",
+      "description": "热补丁链路验证用。安装后每次启动虚拟机自动把最终 QEMU 参数写入该虚拟机目录的 last_qemu_args.txt，不改启动行为。",
+      "sha256": "983b6f4ff360ae6c24029253ed2b185e05d8f82f7c71002d8821c5c20e87bbe1"
+    }
+  ]
+}
