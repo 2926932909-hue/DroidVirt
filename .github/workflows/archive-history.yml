@@ -1,0 +1,55 @@
+name: Archive Historical APKs
+on:
+  push:
+    paths:
+      - '.github/workflows/archive-history.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish historical releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          publish_one() {
+            local VER="$1" URL="$2" SHA="$3" TITLE="$4" NOTES="$5"
+            local APK="DroidVirt-v${VER}-release.apk"
+            local TAG="v${VER}"
+            echo "=== Archiving ${TAG} ==="
+            curl -fL --retry 5 --retry-all-errors --retry-delay 5 -o "$APK" "$URL"
+            echo "$SHA  $APK" | sha256sum -c -
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest=false
+            else
+              gh release create "$TAG" --title "$TITLE" --notes "$NOTES" --latest=false
+            fi
+            gh release upload "$TAG" "$APK" --clobber
+            rm -f "$APK"
+          }
+
+          publish_one "1.0.0" "https://aka.doubaocdn.com/s/YKFIBuTHkP" "25b2eba03a67c48399432f2e9ae44c0344057398f636a6cba1249ac344bffa9e" \
+            "DroidVirt v1.0.0（历史归档）" $'首个公开构建（versionCode 1）。\n基础 QEMU 虚拟机、内置 VNC 画面、分区挂载。\n\nSHA-256: 25b2eba03a67c48399432f2e9ae44c0344057398f636a6cba1249ac344bffa9e\n历史归档仅供回溯测试，日常使用请下载最新 v1.2.0。'
+
+          publish_one "1.1.0" "https://aka.doubaocdn.com/s/IG2WcXlfC4" "ca658bb7d4adab5ee4f28599cde904cc2e5bb8df200ec6218801bff68893ee20" \
+            "DroidVirt v1.1.0（历史归档）" $'versionCode 2。\n新增老 ROM 兼容选项：原样 ramdisk 直启、保留原 cmdline、指定 androidboot.hardware、CPU 型号覆盖与体检匹配。\n\nSHA-256: ca658bb7d4adab5ee4f28599cde904cc2e5bb8df200ec6218801bff68893ee20\n历史归档仅供回溯测试，日常使用请下载最新 v1.2.0。'
+
+          publish_one "1.1.1" "https://aka.doubaocdn.com/s/rWizLfP5Tu" "d032f0c035915e4c52ac132870e11a13ec094e9388057fc7be5504819c36203c" \
+            "DroidVirt v1.1.1（历史归档 · 已知缺陷慎用）" $'⚠️ 已知缺陷，不建议日常使用（versionCode 3）：\nKernelPreparer 在未压缩内核内误扫特征字节导致部分内核被截断，可能报 could not load kernel。该问题在 v1.1.2 修复。\n\nSHA-256: d032f0c035915e4c52ac132870e11a13ec094e9388057fc7be5504819c36203c\n本包仅为完整历史版本留档而保留。'
+
+          publish_one "1.1.2" "https://aka.doubaocdn.com/s/Rd15B7vXx9" "1a730f96f60534237c9b3dbddac943b598603b133f88b311664435262faa00e9" \
+            "DroidVirt v1.1.2（历史归档）" $'versionCode 4。\n修复 v1.1.1 内核截断问题（改为保守解压与启动失败回退重试），新增 system.new.dat 还原、ext4 打包与 32 位 ARM cortex-a15 兼容。\n\nSHA-256: 1a730f96f60534237c9b3dbddac943b598603b133f88b311664435262faa00e9\n历史归档仅供回溯测试，日常使用请下载最新 v1.2.0。'
+
+          publish_one "1.1.3" "https://aka.doubaocdn.com/s/c7KIt7zGEV" "0a51434254cbbb7d422fa1af9be3606b731151269375121980dcda401a1c1be1" \
+            "DroidVirt v1.1.3（历史归档）" $'versionCode 5。\n修复 ImageDoctor 短字符串越界崩溃、开机匹配弹窗强制覆盖原样 ramdisk 选项的问题。\n\nSHA-256: 0a51434254cbbb7d422fa1af9be3606b731151269375121980dcda401a1c1be1\n历史归档仅供回溯测试，日常使用请下载最新 v1.2.0。'
+
+          publish_one "1.1.4" "https://aka.doubaocdn.com/s/RoYj27UTKA" "20f7393a664978f20954dd9a3ff16417c2b357daec5f69f2ae70a91706ca8b13" \
+            "DroidVirt v1.1.4（历史归档 · 旧 GSI 方案已废弃）" $'⚠️ 含已被 v1.2.0 撤销的一刀切 GSI GPT 包装逻辑，不建议继续用于 GSI（versionCode 6）。\n该版本会把裸 GSI 自动包装成 GPT system 分区并可能重格式化数据盘，后来证明不适合多版本 GSI；v1.2.0 已改为官方 UEFI 底座 + vdc 第三盘方案。\n\nSHA-256: 20f7393a664978f20954dd9a3ff16417c2b357daec5f69f2ae70a91706ca8b13\n本包仅为完整历史版本留档而保留。'
+
+          gh release edit v1.2.0 --latest

@@ -1,6 +1,6 @@
 # DroidVirt 安卓模拟器 · 免 Root 虚拟机 / GSI / 热补丁
 
-[English README](README.en.md) · [Release 发布页](https://github.com/2926932909-hue/DroidVirt/releases) · [热补丁指南](docs/HOTPATCH_QUICKSTART.md)
+[English README](README.en.md) · [Release 发布页](https://github.com/2926932909-hue/DroidVirt/releases) · [历史版本归档](archive/README.md) · [热补丁指南](docs/HOTPATCH_QUICKSTART.md)
 
 ![Release](https://img.shields.io/github/v/release/2926932909-hue/DroidVirt?style=flat-square&color=2ea44f)
 ![Downloads](https://img.shields.io/github/downloads/2926932909-hue/DroidVirt/total?style=flat-square&label=Downloads)
@@ -15,7 +15,8 @@
 
 - **最新版 APK 直链下载（v1.2.0）**：
   **[点击下载 DroidVirt-v1.2.0-release.apk](https://github.com/2926932909-hue/DroidVirt/releases/download/v1.2.0/DroidVirt-v1.2.0-release.apk)**
-- Release 发布页（含更新日志与历史版本）：https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.0
+- Release 发布页（含更新日志）：https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.0
+- **历史版本归档**（v1.0.0–v1.1.4 全部安装包与已知缺陷说明）：[archive/README.md](archive/README.md)
 - 文件大小约 **32 MB**，仅支持 **ARM64（arm64-v8a）** 手机；安卓 7.0 及以上即可安装，**澎湃 OS / MIUI / ColorOS / OriginOS 等免 Root 环境均可尝试**。
 - 完整性校验（SHA-256）：`dc1c6cea9a58904c4bfcb8316de800bd58dd6f3511a80107a3c77870febb11bc`
 
