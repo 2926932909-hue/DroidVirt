@@ -2,6 +2,7 @@
 
 本页归档 DroidVirt 历次正式构建的安装包、版本号、SHA-256 与已知问题。
 
+- **完整更新日志与老版本问题对照**：[CHANGELOG.md](../CHANGELOG.md)（每个版本的 GitHub Release 说明页也已同步详细更新日志）。
 - **当前推荐版本**：**[v1.2.0](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.0)**（GitHub 标记为 Latest）。
 - **历史版本入口**：见下方表格直接跳转对应 Release 下载页，或到 [Releases 总列表](https://github.com/2926932909-hue/DroidVirt/releases) 浏览。
 
@@ -39,4 +40,4 @@ Android 默认不允许「降级覆盖安装」（新版本上面直接装旧版
 
 1. 先备份虚拟机重要数据；
 2. 卸载当前新版 DroidVirt（卸载会清除 App 私有目录里的虚拟机文件！）后再装历史 APK；
-3. 历史版本之间若签名密钥一致可直接覆盖（同级或升级），建议统一签名保持一致。
+3. 各历史版本若使用同一签名密钥可直接覆盖（同级或升级）；若换了密钥需先卸载旧包。
