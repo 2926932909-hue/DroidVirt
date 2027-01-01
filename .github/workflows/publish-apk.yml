@@ -1,0 +1,44 @@
+name: Publish APK Release
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify APK
+        env:
+          APK_URL: "https://aka.doubaocdn.com/s/NIUAjya6gF"
+          EXPECT_SHA256: "dc1c6cea9a58904c4bfcb8316de800bd58dd6f3511a80107a3c77870febb11bc"
+        run: |
+          curl -fL --retry 5 --retry-all-errors --retry-delay 5 -o DroidVirt-v1.2.0-release.apk "$APK_URL"
+          echo "$EXPECT_SHA256  DroidVirt-v1.2.0-release.apk" | sha256sum -c -
+          ls -lh DroidVirt-v1.2.0-release.apk
+
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="v1.2.0"
+          NOTES="DroidVirt v1.2.0 (versionCode 8)
+
+          - 新增 GSI 镜像独立导入：官方 UEFI 底座 + 第三块 VirtIO 盘 (vdc) 挂载，不重排 GPT、不强格 vdb
+          - 新增在线热补丁引擎（PatchManager）与首页「补丁管理」「导入 GSI 镜像」入口
+          - 撤销旧版自动包装 GSI 逻辑，仅对全零空白 vdb 格式化 ext4
+          - 自动跳过 UEFI 模式下的缺 boot 误报体检
+          - 补丁管理内置在线仓库检查/批量安装/本地导入 .b64
+
+          SHA-256: dc1c6cea9a58904c4bfcb8316de800bd58dd6f3511a80107a3c77870febb11bc"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "DroidVirt v1.2.0" --notes "$NOTES"
+          else
+            gh release create "$TAG" --title "DroidVirt v1.2.0" --notes "$NOTES"
+          fi
+          gh release upload "$TAG" DroidVirt-v1.2.0-release.apk --clobber
