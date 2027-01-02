@@ -6,7 +6,8 @@
 
 | 版本 | versionCode | 状态 | 核心定位 |
 |---|---|---|---|
-| [v1.2.1](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.1) | 9 | ✅ 当前推荐（Latest） | 补丁拉取多镜像并行竞速修复 |
+| [v1.2.2](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.2) | 10 | ✅ 当前推荐（Latest） | 中英双语界面 + 手动语言切换 |
+| [v1.2.1](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.1) | 9 | 历史稳定版 | 补丁拉取多镜像并行竞速修复 |
 | [v1.2.0](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.0) | 8 | 历史稳定版 | GSI 官方 `vdc` 方案 + 在线热补丁 |
 | [v1.1.4](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.1.4) | 6 | ⚠️ 已废弃方案 | 激进 GPT 包装 GSI（1.2.0 撤销） |
 | [v1.1.3](https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.1.3) | 5 | 历史版本 | 修体检越界与弹窗强写 |
@@ -17,7 +18,20 @@
 
 ---
 
-## v1.2.1（versionCode 9）— 当前最新
+## v1.2.2（versionCode 10）— 当前最新
+
+**新增 / 改进**
+- 新增**中英双语界面**：核心用户界面（首页、GSI 导入、分区管理、一键 Root、设置、帮助说明、控制台、补丁管理、镜像兼容性体检报告、引擎与导入提示等 7 个主要文件共 518 处文案）全部支持中文 / English 切换。
+- 默认模式「跟随系统语言」：中文系统显示中文，其他语言系统默认显示英文；非中文手机用户下载即可直接看懂并使用。
+- 首页标题右侧新增「EN / 中」切换按钮：可选 跟随系统语言 / 简体中文 / English，选择立即重建界面生效，偏好自动保存。
+- 桌面应用名随系统语言显示（中文系统「DroidVirt 安卓模拟器」，英文系统「DroidVirt Emulator」）。
+- 底层逻辑判断、文件路径与命令参数保持原值不参与翻译，避免切换语言导致逻辑失效；新增多语言逻辑单元测试（共 19 项全部通过），签名不变可直接覆盖安装。
+
+**本版本仍存在的限制**
+- 少部分极少出现的底层镜像打包异常（如 LZ4 / boot 头部内部技术错误字符串）仍保留英文/中文原串，不影响主流程双语阅读。
+- 仓库 `main` 分支的 `README` 等文档同步更新；完整本版源码改动文件同时打包在 Release 附件 `DroidVirt-v1.2.2-source-changes.zip` 中。
+
+## v1.2.1（versionCode 9）
 
 **修复的问题**
 - 修复 v1.2.0 在线拉取补丁随机报“需要令牌/连接错误”：`raw.githubusercontent.com` 手机直连被重置或代理返回 401/403/407 所致；改为官方 raw、gh-proxy、多个 jsDelivr 节点**多镜像并行竞速**，无需令牌。
