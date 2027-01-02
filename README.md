@@ -1,6 +1,6 @@
 # DroidVirt 安卓模拟器 · 免 Root 虚拟机 / GSI / 热补丁
 
-[English README](README.en.md) · [Release 发布页](https://github.com/2926932909-hue/DroidVirt/releases) · [历史版本归档](archive/README.md) · [热补丁指南](docs/HOTPATCH_QUICKSTART.md)
+**[English README](README.en.md)** · [Release 发布页](https://github.com/2926932909-hue/DroidVirt/releases) · [历史版本归档](archive/README.md) · [热补丁指南](docs/HOTPATCH_QUICKSTART.md)
 
 ![Release](https://img.shields.io/github/v/release/2926932909-hue/DroidVirt?style=flat-square&color=2ea44f)
 ![Downloads](https://img.shields.io/github/downloads/2926932909-hue/DroidVirt/total?style=flat-square&label=Downloads)
@@ -9,16 +9,18 @@
 ![Stars](https://img.shields.io/github/stars/2926932909-hue/DroidVirt?style=flat-square)
 
 > **把另一套安卓系统装进你的安卓手机：宿主手机无需 Root，虚拟机内部想 Root 就 Root。**
-> 支持独立内核直启、分区镜像挂载、安卓 10–17 GSI 导入运行，以及**免重装在线热补丁**。
+> 支持独立内核直启、分区镜像挂载、安卓 10–17 GSI 导入运行，以及**免重装在线热补丁**。  
+> **中英双语界面**：默认跟随手机系统语言（中文系统显示中文，其他语言系统显示英文），也可在 App 首页右上角点「EN / 中」手动切换。  
+> **Bilingual UI**: Follows system language by default (Chinese on Chinese locales, English elsewhere), or switch anytime via the "EN / 中" button on the main screen.
 
 ## ⬇️ 一键下载安装（推荐直接装最新 Release）
 
-- **最新版 APK 直链下载（v1.2.0）**：
-  **[点击下载 DroidVirt-v1.2.0-release.apk](https://github.com/2926932909-hue/DroidVirt/releases/download/v1.2.0/DroidVirt-v1.2.0-release.apk)**
-- Release 发布页（含更新日志）：https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.0
-- **历史版本归档**（v1.0.0–v1.1.4 全部安装包与已知缺陷说明）：[archive/README.md](archive/README.md)
+- **最新版 APK 直链下载（v1.2.2）**：
+  **[点击下载 DroidVirt-v1.2.2-release.apk](https://github.com/2926932909-hue/DroidVirt/releases/download/v1.2.2/DroidVirt-v1.2.2-release.apk)**
+- Release 发布页（含更新日志）：https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.2
+- **历史版本归档**（v1.0.0 起全部历史安装包与已知缺陷说明）：[archive/README.md](archive/README.md)
 - 文件大小约 **32 MB**，仅支持 **ARM64（arm64-v8a）** 手机；安卓 7.0 及以上即可安装，**澎湃 OS / MIUI / ColorOS / OriginOS 等免 Root 环境均可尝试**。
-- 完整性校验（SHA-256）：`dc1c6cea9a58904c4bfcb8316de800bd58dd6f3511a80107a3c77870febb11bc`
+- 完整性校验（SHA-256）：`4bbd86a73656cc901b963ac83976fd8741001bf7aeaa216973c5993c234797fd`
 
 ---
 
@@ -63,7 +65,7 @@
 
 - 环境：JDK 17、Android SDK 34、Gradle 8.9（AGP 8.5.2）。原生库 `.so` 与 UEFI `.fd` 已预编译在仓库中，无需 NDK。
 - 在 `local.properties` 写入 `sdk.dir=/path/to/android-sdk`。
-- 运行 `./gradlew testDebugUnitTest assembleRelease`（当前含 15 项 JVM 单元测试）。
+- 运行 `./gradlew testDebugUnitTest assembleRelease`（当前含 19 项 JVM 单元测试）。
 - 发布签名：签名密钥 `keystore/droidvirt.jks` **不随仓库公开**。自行编译 release 时请将 `app/build.gradle` 的 `signingConfigs.release` 指向你自己的 keystore，或先删掉 `signingConfig` 行改用 debug 签名。
 
 ## 项目结构速览
