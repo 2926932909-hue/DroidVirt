@@ -1,47 +1,59 @@
-# DroidVirt — Rootless Android QEMU Emulator with GSI & Hot-Patch Support
+# DroidVirt Emulator — No-root VM · Android GSI · Hot Patches
 
-[中文说明 README](README.md) · [GitHub Releases](https://github.com/2926932909-hue/DroidVirt/releases)
+**[中文说明 (Chinese README)](README.md)** · [Releases](https://github.com/2926932909-hue/DroidVirt/releases) · [Version Archive](archive/README.md) · [Changelog](CHANGELOG.md)
 
 ![Release](https://img.shields.io/github/v/release/2926932909-hue/DroidVirt?style=flat-square&color=2ea44f)
 ![Downloads](https://img.shields.io/github/downloads/2926932909-hue/DroidVirt/total?style=flat-square&label=Downloads)
 ![Android](https://img.shields.io/badge/Android-7.0%2B%20(arm64)-3DDC84?style=flat-square&logo=android&logoColor=white)
+![License](https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square)
 
-> **Run another Android system inside your unrooted Android phone.**
-> DroidVirt is a rootless QEMU virtual machine app (Android 7.0+, arm64-v8a) that boots independent kernels, attaches GPT/virtio disks, imports **GSI system images (Android 10–17)**, roots the guest with Magisk, and applies **online hot-patches without reinstalling the APK**.
+> Run another Android system inside your Android phone — **no root needed on the host phone**, and optional root *inside* the VM.
+> Now ships with a **bilingual UI (Chinese / English)** that follows your system language automatically.
 
-## Download
+## ⬇️ Download (Latest Release)
 
-- **[Download DroidVirt v1.2.0 APK](https://github.com/2926932909-hue/DroidVirt/releases/download/v1.2.0/DroidVirt-v1.2.0-release.apk)** (~32 MB, `arm64-v8a`)
-- SHA-256: `dc1c6cea9a58904c4bfcb8316de800bd58dd6f3511a80107a3c77870febb11bc`
+- **Latest APK (v1.2.2, bilingual UI)**:
+  **[Download DroidVirt-v1.2.2-release.apk](https://github.com/2926932909-hue/DroidVirt/releases/download/v1.2.2/DroidVirt-v1.2.2-release.apk)**
+- Release notes & changelog: <https://github.com/2926932909-hue/DroidVirt/releases/tag/v1.2.2>
+- SHA-256: `4bbd86a73656cc901b963ac83976fd8741001bf7aeaa216973c5993c234797fd`
+- Requirements: **ARM64 (arm64-v8a)** phone, Android 7.0+; works without host root (tested around HyperOS / MIUI-style devices). Always prefer the release marked **Latest**.
 
-## Highlights
+## Bilingual UI (v1.2.2+)
 
-- **Host stays unrooted**: Runs bundled QEMU 11 binaries from `nativeLibraryDir` under normal Android app permissions (multi-thread TCG when `/dev/kvm` is unavailable). Root, if enabled, exists only inside the virtual machine.
-- **Independent kernel boot & disk mounting**: Mount `boot`, `init_boot`, `vendor_boot`, `vbmeta`, `dtbo`, plus virtio disks `vda` (base qcow2), `vdb` (userdata), and `vdc+` (extra images). Pure-Java LZ4-legacy ramdisk merge + bootconfig builder for Android 14+ ramdisk layouts.
-- **GSI import via official base + third disk (`vdc`)**: GSI `system.img` is attached unmodified as `/dev/block/vdc` alongside a complete UEFI base `vda.qcow2`. Boot via GRUB `Advanced options → Boot GSI from /dev/block/vdc`. Follows the standard rule **base Android version ≤ GSI Android version**. Switching GSIs? Do a Factory Reset or toggle SELinux Permissive from the GRUB menu.
-- **Online hot-patching (no APK reinstall)**: `PatchManager` downloads Base64-encoded DEX patches from `patches/manifest.json` (SHA-256 verified, marked read-only for Android 14/15 compatibility) and loads them with `DexClassLoader` into four live hooks: `cmdline`, `qemuInput`, `qemuArgs`, and `fstab`. Local `.b64` patch import via SAF is also supported.
-- **Magisk inside the VM**: Bundled Magisk v31.1 ARM64 binaries and `boot_patch.sh` can patch stock boot images on-device, or you can import an already-patched boot and toggle Root on/off per VM.
-- **Multi-instance & built-in VNC**: Per-VM CPU/memory/disk sizing and ports, with a built-in pure-Java VNC viewer (touch and soft keyboard support).
+- **Auto language**: Simplified Chinese is shown on Chinese system locales; **English is shown by default on all other system locales**.
+- **Manual switch**: Tap **"EN / 中"** at the top-right of the home screen to choose *Follow system / 简体中文 / English*. The change applies immediately and is remembered.
+- The localized UI covers the main VM list, creation/import dialogs, GSI import wizard, partition manager, one-tap Root, settings, user guide, VM console, patch manager, compatibility check report, and engine/import status messages.
 
-## Quick Start (GSI)
+## What it does
 
-1. Install the APK from Releases.
-2. Use **导入 GSI 镜像** (Import GSI) to download/import a LineageOS QEMU base (`vda.qcow2`) or import your GSI `system.img` onto `vdc`.
-3. Keep **UEFI** boot mode and power on. From GRUB choose `Advanced options` → `Boot GSI from /dev/block/vdc`.
-4. Recommended base build: [jqssun/android-lineage-qemu](https://github.com/jqssun/android-lineage-qemu/releases).
+- **Full QEMU VM without host root**: runs bundled ARM64 QEMU with multi-threaded TCG software emulation when `/dev/kvm` is unavailable, isolated from the host OS.
+- **Direct kernel boot + partition mounting**: mount `boot` / `init_boot` (stock or Magisk-patched), `vendor_boot`, `vbmeta`, `dtbo` and multiple disks (`vda`/`vdb`/`vdc`).
+- **GSI import (Android 10–17)**: attaches raw `system.img` unchanged as a 3rd VirtIO disk (`vdc`) on a full QEMU UEFI base (`vda.qcow2`), booted via GRUB (`Boot GSI from /dev/block/vdc`). Version rule: **base Android version ≤ GSI Android version**.
+- **Online hot patches without reinstalling the APK**: pull DEX patches from `patches/manifest.json` with parallel multi-mirror racing and SHA-256 verification (**no token needed** for the public repo), or import `.b64` patches locally offline.
+- **One-tap Magisk root inside the VM**: bundles Magisk v31.1 ARM64 tools, or import a boot.img patched with the official Magisk app. Root never affects the host phone.
 
-## Compatibility Notes
+## Quick start
 
-- Designed for **GSI images (Android 10–17)** and **QEMU `virt` builds** (such as LineageOS for QEMU).
-- Physical-device OEM kernels (legacy Linux 3.x kernels tied to Exynos/MTK/MSM board memory maps and proprietary GPUs) generally **cannot** boot on QEMU's generic `virt` machine, regardless of command-line tweaks. Use a GSI instead for legacy ROM ports.
-- First boot under TCG software emulation can take several minutes.
+1. **Base image**: In the app tap *Import GSI* (or *Import Package*) and import a LineageOS `virt` arm64 base package:
+   `https://github.com/jqssun/android-lineage-qemu/releases/latest/download/lineage_virtio_arm64only-ota.zip`
+2. **GSI**: Pick a matching `system.img` (arm64, GSI Android version ≥ base Android version). Boot via *UEFI* mode and select `Advanced options` → `Boot GSI from /dev/block/vdc` in GRUB. For black screen or SELinux denials, use `Factory Reset` in Recovery or switch `Settings → SELinux → Permissive` in GRUB.
+3. **Hot patches**: Open *Patch Manager* on the home screen → *Check / Update Patches*, or *Import Patch Locally* with a `.b64` file. Pulling patches from the public repository **requires no token**; v1.2.1+ races GitHub raw, gh-proxy and jsDelivr mirrors in parallel.
 
-## Building from Source
+## Compatibility boundaries (please read first)
 
-- JDK 17, Android SDK 34, Gradle 8.9 (AGP 8.5.2). Prebuilt native libraries and edk2 firmware are included in `app/src/main`.
-- Create `local.properties` with `sdk.dir=...` and point `signingConfigs.release` in `app/build.gradle` to your own keystore (or remove that line to build debug).
-- Run `./gradlew testDebugUnitTest assembleRelease`.
+- **Great fit**: GSI images (Android 10–17), images built specifically for QEMU `virt` (e.g. LineageOS virt builds), testing Magisk / boot / fstab without touching the host phone.
+- **Hard limit**: Stock ROMs built for one specific physical phone (proprietary Adreno/Mali GPU drivers, SoC-specific Linux 3.x kernels and physical fstab paths) cannot emulate their physical GPU on QEMU `virt` and often fail or show a black screen. Prefer **GSI + QEMU virt base** for those cases. Use the built-in *Image compatibility check* before booting an unfamiliar ROM.
+- First TCG software-emulated boot may take several minutes — this is expected without `/dev/kvm`.
 
-## License
+## Building from source
 
-GPL-3.0-or-later for project code; bundled components retain their respective licenses (QEMU GPL-2.0+, edk2 BSD-2-Clause, Magisk GPL-3.0).
+- JDK 17, Android SDK 34, Gradle 8.9 (AGP 8.5.2). Native `.so` and UEFI `.fd` files are prebuilt in the repository.
+- Set `sdk.dir` in `local.properties` and run `gradle testDebugUnitTest assembleRelease` (19 JVM unit tests).
+- Signing keys are not published; configure your own `signingConfigs.release` keystore to build a signed release APK.
+- The v1.2.2 bilingual source changes are also attached on the v1.2.2 Release page as `DroidVirt-v1.2.2-source-changes.zip`.
+
+## Feedback & License
+
+- If you find this useful, a **⭐ Star** helps other GSI / flashing enthusiasts discover the project.
+- For boot issues, open an [Issue](https://github.com/2926932909-hue/DroidVirt/issues) with image name/Android version, boot mode (`UEFI` / `KERNEL`), and the tails of `serial.log` and `qemu.log`.
+- Third-party licenses: QEMU (GPL-2.0-or-later), edk2 (BSD-2-Clause), Magisk (GPL-3.0-or-later, © topjohnwu & contributors). Project code is licensed under GPL-3.0-or-later.

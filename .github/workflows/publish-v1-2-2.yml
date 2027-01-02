@@ -1,0 +1,42 @@
+name: Publish DroidVirt v1.2.2
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-v1-2-2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download APK and source-changes zip
+        env:
+          APK_URL: https://aka.doubaocdn.com/s/TCb5DuiOZk
+          SRC_URL: https://aka.doubaocdn.com/s/p41p3MVaSK
+          EXPECT_SHA: 4bbd86a73656cc901b963ac83976fd8741001bf7aeaa216973c5993c234797fd
+        run: |
+          set -euo pipefail
+          curl -fL --retry 4 --retry-all-errors --max-time 300 -o DroidVirt-v1.2.2-release.apk "$APK_URL"
+          echo "$EXPECT_SHA  DroidVirt-v1.2.2-release.apk" | sha256sum -c -
+          curl -fL --retry 4 --retry-all-errors --max-time 120 -o DroidVirt-v1.2.2-source-changes.zip "$SRC_URL"
+          ls -lh DroidVirt-v1.2.2-release.apk DroidVirt-v1.2.2-source-changes.zip
+
+      - name: Create or update v1.2.2 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.2.2 >/dev/null 2>&1; then
+            gh release upload v1.2.2 DroidVirt-v1.2.2-release.apk DroidVirt-v1.2.2-source-changes.zip --clobber
+            gh release edit v1.2.2 --title "DroidVirt v1.2.2" --notes-file changelog/v1.2.2.md --latest
+          else
+            gh release create v1.2.2 DroidVirt-v1.2.2-release.apk DroidVirt-v1.2.2-source-changes.zip \
+              --title "DroidVirt v1.2.2" --notes-file changelog/v1.2.2.md --latest
+          fi
+          gh release view v1.2.2
